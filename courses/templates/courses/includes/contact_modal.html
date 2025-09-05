@@ -1,0 +1,135 @@
+<!-- CONTACT MODAL -->
+<div class="modal-overlay" id="contactModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>🎯 Kursni sotib olish</h3>
+            <button class="modal-close" id="closeContactModal">&times;</button>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+            <p><strong id="selectedCourse"></strong> kursini tanladingiz! 🎉</p>
+            <p>Kursni sotib olish uchun quyidagi contactlardan biriga murojaat qiling:</p>
+        </div>
+        
+        <div class="contact-info">
+            <div class="contact-item">
+                <span style="color: #22ff88; font-size: 24px;">📱</span>
+                <div>
+                    <strong>Telegram:</strong> 
+                    <a href="https://t.me/Sindikat_sec" target="_blank" style="color: #22ff88;">@Sindikat_sec</a>
+                </div>
+            </div>
+            
+            <div class="contact-item">
+                <span style="color: #22ff88; font-size: 24px;">📞</span>
+                <div>
+                    <strong>Telefon:</strong> 
+                    <span style="color: #e6fff2;">+998 90 123 45 67</span>
+                </div>
+            </div>
+            
+            <div class="contact-item">
+                <span style="color: #22ff88; font-size: 24px;">📧</span>
+                <div>
+                    <strong>Email:</strong> 
+                    <a href="mailto:info@cyberunion.uz" style="color: #22ff88;">info@cyberunion.uz</a>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px; padding: 15px; background: rgba(34,255,136,0.1); border-radius: 10px; border: 1px dashed rgba(34,255,136,0.3);">
+            <p style="margin: 0; color: #9cc7b6; font-size: 14px;">
+                💡 <strong>Ish tartibi:</strong> 24 soat ichida javob beramiz<br>
+                ⚡ <strong>Tez aloqa:</strong> Telegram orqali tezroq bog'laning
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- SUCCESS MESSAGE -->
+<div class="alert-container" id="alertContainer">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<style>
+    /* Базовый оверлей */
+    .modal-overlay{
+      display:none;               /* скрыта по умолчанию */
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      z-index:10000;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    /* Когда открыта */
+    .modal-overlay.show{ display:flex; }
+  
+    /* Коробка модалки */
+    .modal{
+      width:100%;
+      max-width:520px;
+      background:#0f1a14;
+      color:#e6fff2;
+      border:1px solid rgba(34,255,136,.2);
+      border-radius:14px;
+      box-shadow:0 10px 40px rgba(0,0,0,.5);
+    }
+    .modal-header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 20px;border-bottom:1px solid rgba(34,255,136,.2);
+    }
+    .modal-close{
+      background:transparent;border:0;cursor:pointer;
+      font-size:28px;line-height:1;color:#aeeecf;
+    }
+    .contact-info{ padding:16px 20px 24px; display:grid; gap:14px; }
+    .contact-item{ display:flex; gap:12px; align-items:center; }
+  </style>
+  
+  <script>
+  (function(){
+    const modal = document.getElementById('contactModal');
+    const closeBtn = document.getElementById('closeContactModal');
+    const selectedCourse = document.getElementById('selectedCourse');
+  
+    function openModal(courseName){
+      if(selectedCourse) selectedCourse.textContent = courseName || '';
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(){
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+  
+    // Открытие по клику на кнопку с data-open-contact-modal
+    document.addEventListener('click', function(e){
+      const btn = e.target.closest('[data-open-contact-modal]');
+      if(btn){
+        e.preventDefault();
+        openModal(btn.getAttribute('data-course') || '');
+      }
+      // Клик по фону закрывает
+      if(e.target === modal){ closeModal(); }
+    });
+  
+    // Крестик
+    if(closeBtn){ closeBtn.addEventListener('click', closeModal); }
+  
+    // Esc закрывает
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+    });
+  })();
+  </script>
+  

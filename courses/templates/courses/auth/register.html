@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.auth-container {
+    min-height: 100vh;
+    background: #0a0f0d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+}
+
+.matrix-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.1;
+}
+
+.auth-card {
+    background: rgba(15, 22, 20, 0.95);
+    border: 1px solid #22ff88;
+    border-radius: 15px;
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 30px rgba(34, 255, 136, 0.4);
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 20px rgba(34, 255, 136, 0.3); }
+    to { box-shadow: 0 0 40px rgba(34, 255, 136, 0.6); }
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-title {
+    font-size: 28px;
+    color: #22ff88;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 15px #22ff88;
+}
+
+.auth-subtitle {
+    color: #9cc7b6;
+    font-size: 16px;
+}
+
+.auth-tabs {
+    display: flex;
+    margin-bottom: 25px;
+    border-bottom: 1px solid rgba(34,255,136,0.3);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #9cc7b6;
+    border-bottom: 3px solid transparent;
+}
+
+.auth-tab.active {
+    color: #22ff88;
+    border-bottom: 3px solid #22ff88;
+}
+
+.auth-tab:hover {
+    color: #22ff88;
+}
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    color: #22ff88;
+    margin-bottom: 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(34, 255, 136, 0.3);
+    border-radius: 8px;
+    color: #e6fff2;
+    font-family: 'Courier New', monospace;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #22ff88;
+    box-shadow: 0 0 15px rgba(34, 255, 136, 0.3);
+    background: rgba(34,255,136,0.05);
+}
+
+.form-input::placeholder {
+    color: #9cc7b6;
+    opacity: 0.7;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #22ff88, #00cc66);
+    border: none;
+    border-radius: 8px;
+    color: #0a0f0d;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+.auth-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(34,255,136,0.4);
+}
+
+.error-message {
+    color: #ff3b81;
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+.success-message {
+    color: #22ff88;
+    font-size: 14px;
+    text-align: center;
+    margin: 15px 0;
+    padding: 10px;
+    background: rgba(34,255,136,0.1);
+    border-radius: 5px;
+    border: 1px solid rgba(34,255,136,0.3);
+}
+
+.terminal-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #22ff88, transparent);
+    margin: 20px 0;
+}
+
+/* Анимация для текста */
+.typewriter {
+    overflow: hidden;
+    border-right: 2px solid #22ff88;
+    white-space: nowrap;
+    margin: 0 auto;
+    animation: typing 3s steps(30, end), blink-caret 0.5s step-end infinite;
+}
+
+@keyframes typing {
+    from { width: 0 }
+    to { width: 100% }
+}
+
+@keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: #22ff88 }
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px;
+        margin: 10px;
+    }
+    
+    .auth-title {
+        font-size: 22px;
+    }
+    
+    .auth-tab {
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <canvas class="matrix-bg" id="authMatrix"></canvas>
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title typewriter">CYBER UNION</h1>
+            <p class="auth-subtitle">Kiberxavfsizlik bo'yicha professional kurslar</p>
+            <div class="terminal-line"></div>
+        </div>
+
+        <div class="auth-tabs">
+            <div class="auth-tab {% if not is_login_mode %}active{% endif %}" onclick="showTab('register')">Ro'yxatdan o'tish</div>
+            <div class="auth-tab {% if is_login_mode %}active{% endif %}" onclick="showTab('login')">Kirish</div>
+        </div>
+
+        <!-- Форма регистрации -->
+        <form method="post" class="auth-form {% if not is_login_mode %}active{% endif %}" id="registerForm">
+            {% csrf_token %}
+            <input type="hidden" name="register" value="true">
+            
+            <div class="form-group">
+                <label class="form-label">Foydalanuvchi nomi</label>
+                <input type="text" name="username" class="form-input" placeholder="username" required>
+                {% if register_form.username.errors %}
+                <span class="error-message">{{ register_form.username.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parol</label>
+                <input type="password" name="password1" class="form-input" placeholder="********" required>
+                {% if register_form.password1.errors %}
+                <span class="error-message">{{ register_form.password1.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parolni tasdiqlash</label>
+                <input type="password" name="password2" class="form-input" placeholder="********" required>
+                {% if register_form.password2.errors %}
+                <span class="error-message">{{ register_form.password2.errors.0 }}</span>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="auth-btn">Ro'yxatdan o'tish</button>
+        </form>
+
+        <!-- Форма входа -->
+        <form method="post" class="auth-form {% if is_login_mode %}active{% endif %}" id="loginForm">
+            {% csrf_token %}
+            <input type="hidden" name="login" value="true">
+            
+            <div class="form-group">
+                <label class="form-label">Foydalanuvchi nomi</label>
+                <input type="text" name="username" class="form-input" placeholder="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parol</label>
+                <input type="password" name="password" class="form-input" placeholder="********" required>
+            </div>
+            
+            <button type="submit" class="auth-btn">Tizimga kirish</button>
+        </form>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Matrix background
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('authMatrix');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    
+    window.addEventListener('resize', resize);
+    resize();
+    
+    const chars = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&アカサタナハマヤラワ';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+    
+    function draw() {
+        ctx.fillStyle = 'rgba(10,15,13,0.03)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#22ff88';
+        ctx.font = fontSize + 'px monospace';
+        
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+        
+        requestAnimationFrame(draw);
+    }
+    
+    draw();
+});
+
+// Tab switching
+function showTab(tabName) {
+    document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+    
+    document.querySelector(`.auth-tab:nth-child(${tabName === 'register' ? 1 : 2})`).classList.add('active');
+    document.getElementById(tabName + 'Form').classList.add('active');
+}
+</script>
+{% endblock %}

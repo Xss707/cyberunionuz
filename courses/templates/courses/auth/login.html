@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.auth-container {
+    min-height: 100vh;
+    background: #0a0f0d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.matrix-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.1;
+}
+
+.auth-card {
+    background: rgba(15, 22, 20, 0.95);
+    border: 1px solid #22ff88;
+    border-radius: 10px;
+    padding: 30px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 20px rgba(34, 255, 136, 0.3);
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 20px rgba(34, 255, 136, 0.3); }
+    to { box-shadow: 0 0 30px rgba(34, 255, 136, 0.5); }
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.auth-title {
+    font-size: 24px;
+    color: #22ff88;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px #22ff88;
+}
+
+.auth-subtitle {
+    color: #9cc7b6;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    color: #22ff88;
+    margin-bottom: 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(34, 255, 136, 0.3);
+    border-radius: 5px;
+    color: #e6fff2;
+    font-family: 'Courier New', monospace;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #22ff88;
+    box-shadow: 0 0 10px rgba(34, 255, 136, 0.3);
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #22ff88, #00cc66);
+    border: none;
+    border-radius: 5px;
+    color: #0a0f0d;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.auth-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.auth-link {
+    color: #22ff88;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.auth-link:hover {
+    color: #ff3b81;
+    text-decoration: underline;
+}
+
+.error-message {
+    color: #ff3b81;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.terminal-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #22ff88, transparent);
+    margin: 15px 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <canvas class="matrix-bg" id="authMatrix"></canvas>
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">TIZIMGA KIRISH</h1>
+            <p class="auth-subtitle">Cyber Union tizimiga kirish</p>
+            <div class="terminal-line"></div>
+        </div>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Foydalanuvchi nomi</label>
+                <input type="text" name="username" class="form-input" placeholder="username" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parol</label>
+                <input type="password" name="password" class="form-input" placeholder="********" required>
+            </div>
+            
+            <button type="submit" class="auth-btn">Kirish</button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Hisobingiz yo'qmi? <a href="{% url 'register' %}" class="auth-link">Ro'yxatdan o'tish</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('authMatrix');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    
+    window.addEventListener('resize', resize);
+    resize();
+    
+    const chars = '01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+    
+    function draw() {
+        ctx.fillStyle = 'rgba(10,15,13,0.03)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#22ff88';
+        ctx.font = fontSize + 'px monospace';
+        
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+        
+        requestAnimationFrame(draw);
+    }
+    
+    draw();
+});
+</script>
+{% endblock %}

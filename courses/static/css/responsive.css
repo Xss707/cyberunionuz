@@ -1,0 +1,89 @@
+/* Mobile Responsive Improvements */
+@media (max-width: 768px) {
+    .nav-inner {
+        flex-direction: column;
+        gap: 12px;
+        padding: 10px 0;
+    }
+    
+    .nav-links {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .nav a.btn {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .hero {
+        min-height: 80vh;
+        padding: 20px 0;
+    }
+    
+    .cta {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .cta .btn {
+        width: 100%;
+        max-width: 280px;
+    }
+    
+    .badges {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .badge {
+        text-align: center;
+    }
+    
+    section {
+        padding: 40px 0;
+    }
+    
+    .grid-3 {
+        grid-template-columns: 1fr;
+    }
+    
+    .pricing {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-status {
+        margin: 10px 0 0 0;
+        justify-content: center;
+    }
+    
+    .messages {
+        left: 10px;
+        right: 10px;
+        top: 70px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero h1 {
+        font-size: 28px;
+    }
+    
+    .sub {
+        font-size: 14px;
+    }
+    
+    .section-title {
+        font-size: 22px;
+    }
+    
+    .card {
+        padding: 14px;
+    }
+    
+    .price {
+        font-size: 28px;
+    }
+}
